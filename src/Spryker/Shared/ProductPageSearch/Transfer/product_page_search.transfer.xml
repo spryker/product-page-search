@@ -96,6 +96,7 @@
         <property name="key" type="string"/>
         <property name="store" type="string"/>
         <property name="reference" type="string"/>
+        <property name="locale" type="string"/>
     </transfer>
 
     <transfer name="RawProductAttributes">
@@ -232,9 +233,15 @@
     </transfer>
 
     <transfer name="ProductAbstractReadinessRequest" strict="true">
+        <property name="productAbstract" type="ProductAbstract"/>
     </transfer>
 
     <transfer name="ProductReadiness" strict="true">
+        <property name="title" type="string"/>
+        <property name="values" type="string[]" singular="value"/>
+    </transfer>
+
+    <transfer name="ProductAbstract">
     </transfer>
 
 </transfers>
