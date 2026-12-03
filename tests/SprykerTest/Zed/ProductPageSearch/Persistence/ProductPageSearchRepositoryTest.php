@@ -8,8 +8,11 @@
 namespace SprykerTest\Zed\ProductPageSearch\Persistence;
 
 use Codeception\Test\Unit;
+use Orm\Zed\ProductCategory\Persistence\SpyProductCategoryQuery;
 use Orm\Zed\ProductPageSearch\Persistence\SpyProductConcretePageSearch;
+use Spryker\Zed\ProductPageSearch\Persistence\ProductPageSearchPersistenceFactory;
 use Spryker\Zed\ProductPageSearch\Persistence\ProductPageSearchRepository;
+use Spryker\Zed\PropelOrm\Business\Model\Formatter\OptimizedSimpleArrayFormatter;
 
 /**
  * Auto-generated group annotations
@@ -23,6 +26,11 @@ use Spryker\Zed\ProductPageSearch\Persistence\ProductPageSearchRepository;
  */
 class ProductPageSearchRepositoryTest extends Unit
 {
+    /**
+     * @var int
+     */
+    protected const ID_CATEGORY_NODE_UNKNOWN = -1;
+
     /**
      * @var \SprykerTest\Zed\ProductPageSearch\ProductPageSearchPersistenceTester
      */
@@ -48,6 +56,116 @@ class ProductPageSearchRepositoryTest extends Unit
         $this->assertCount(2, $result);
         $this->assertContains($productAbstractIds[0], $result);
         $this->assertContains($productAbstractIds[1], $result);
+    }
+
+    public function testGetCategoryIdsByCategoryNodeIdsReturnsFlatListOfCategoryIdsOfTheNodeSubtree(): void
+    {
+        // Arrange
+        $parentCategoryTransfer = $this->tester->haveLocalizedCategory();
+        $categoryTransfer = $this->tester->haveChildCategory($parentCategoryTransfer);
+        $childCategoryTransfer = $this->tester->haveChildCategory($categoryTransfer);
+        $siblingCategoryTransfer = $this->tester->haveChildCategory($parentCategoryTransfer);
+
+        // Act
+        $categoryIds = (new ProductPageSearchRepository())->getCategoryIdsByCategoryNodeIds([
+            $categoryTransfer->getCategoryNodeOrFail()->getIdCategoryNodeOrFail(),
+        ]);
+
+        // Assert
+        $this->assertTrue(array_is_list($categoryIds));
+        $this->assertContainsOnly('scalar', $categoryIds);
+        $categoryIds = array_map('intval', $categoryIds);
+        $this->assertContains($categoryTransfer->getIdCategoryOrFail(), $categoryIds);
+        $this->assertContains($childCategoryTransfer->getIdCategoryOrFail(), $categoryIds);
+        $this->assertNotContains($parentCategoryTransfer->getIdCategoryOrFail(), $categoryIds);
+        $this->assertNotContains($siblingCategoryTransfer->getIdCategoryOrFail(), $categoryIds);
+    }
+
+    public function testGetCategoryIdsByCategoryNodeIdsReturnsEmptyArrayForUnknownCategoryNode(): void
+    {
+        // Act
+        $categoryIds = (new ProductPageSearchRepository())->getCategoryIdsByCategoryNodeIds([static::ID_CATEGORY_NODE_UNKNOWN]);
+
+        // Assert
+        $this->assertSame([], $categoryIds);
+    }
+
+    public function testGetProductAbstractIdsByCategoryIdsReturnsFlatListOfAssignedProductAbstractIds(): void
+    {
+        // Arrange
+        $categoryTransfer = $this->tester->haveLocalizedCategory();
+        $childCategoryTransfer = $this->tester->haveChildCategory($categoryTransfer);
+        $otherCategoryTransfer = $this->tester->haveLocalizedCategory();
+
+        $expectedProductAbstractIds = [
+            $this->haveProductAbstractInCategory($categoryTransfer->getIdCategoryOrFail()),
+            $this->haveProductAbstractInCategory($categoryTransfer->getIdCategoryOrFail()),
+            $this->haveProductAbstractInCategory($childCategoryTransfer->getIdCategoryOrFail()),
+        ];
+        $otherProductAbstractId = $this->haveProductAbstractInCategory($otherCategoryTransfer->getIdCategoryOrFail());
+
+        // Act
+        $productAbstractIds = (new ProductPageSearchRepository())->getProductAbstractIdsByCategoryIds([
+            $categoryTransfer->getIdCategoryOrFail(),
+            $childCategoryTransfer->getIdCategoryOrFail(),
+        ]);
+
+        // Assert
+        $this->assertTrue(array_is_list($productAbstractIds));
+        $this->assertContainsOnly('scalar', $productAbstractIds);
+        $productAbstractIds = array_map('intval', $productAbstractIds);
+        $this->assertEqualsCanonicalizing($expectedProductAbstractIds, $productAbstractIds);
+        $this->assertNotContains($otherProductAbstractId, $productAbstractIds);
+    }
+
+    public function testGetProductAbstractIdsByCategoryIdsReturnsEmptyArrayForCategoryWithoutProducts(): void
+    {
+        // Arrange
+        $categoryTransfer = $this->tester->haveLocalizedCategory();
+
+        // Act
+        $productAbstractIds = (new ProductPageSearchRepository())->getProductAbstractIdsByCategoryIds([
+            $categoryTransfer->getIdCategoryOrFail(),
+        ]);
+
+        // Assert
+        $this->assertSame([], $productAbstractIds);
+    }
+
+    public function testGetProductAbstractIdsByCategoryIdsReturnsProductAbstractAssignedToSeveralCategoriesOnce(): void
+    {
+        // Arrange
+        $categoryTransfer = $this->tester->haveLocalizedCategory();
+        $childCategoryTransfer = $this->tester->haveChildCategory($categoryTransfer);
+        $idProductAbstract = $this->haveProductAbstractInCategory($categoryTransfer->getIdCategoryOrFail());
+        $this->tester->assignProductToCategory($childCategoryTransfer->getIdCategoryOrFail(), $idProductAbstract);
+
+        // Act
+        $productAbstractIds = (new ProductPageSearchRepository())->getProductAbstractIdsByCategoryIds([
+            $categoryTransfer->getIdCategoryOrFail(),
+            $childCategoryTransfer->getIdCategoryOrFail(),
+        ]);
+
+        // Assert
+        $this->assertSame([$idProductAbstract], array_map('intval', $productAbstractIds));
+    }
+
+    public function testGetProductAbstractIdsByCategoryIdsUsesOptimizedSimpleArrayFormatter(): void
+    {
+        // Arrange
+        $productCategoryQuery = SpyProductCategoryQuery::create();
+        $productPageSearchPersistenceFactoryMock = $this->getMockBuilder(ProductPageSearchPersistenceFactory::class)
+            ->onlyMethods(['getProductCategoryQuery'])
+            ->getMock();
+        $productPageSearchPersistenceFactoryMock->method('getProductCategoryQuery')->willReturn($productCategoryQuery);
+        $productPageSearchRepository = new ProductPageSearchRepository();
+        $productPageSearchRepository->setFactory($productPageSearchPersistenceFactoryMock);
+
+        // Act
+        $productPageSearchRepository->getProductAbstractIdsByCategoryIds([$this->tester->haveLocalizedCategory()->getIdCategoryOrFail()]);
+
+        // Assert
+        $this->assertInstanceOf(OptimizedSimpleArrayFormatter::class, $productCategoryQuery->getFormatter());
     }
 
     /**
@@ -81,6 +199,14 @@ class ProductPageSearchRepositoryTest extends Unit
         yield 'zero timestamp is kept despite an existing page-search entry' => [0, '2024-01-01 00:00:00', true];
         yield 'timestamp older than last update is removed' => [strtotime('2024-01-01 00:00:00'), '2025-01-01 00:00:00', false];
         yield 'timestamp newer than last update is kept' => [strtotime('2025-01-01 00:00:00'), '2024-01-01 00:00:00', true];
+    }
+
+    protected function haveProductAbstractInCategory(int $idCategory): int
+    {
+        $idProductAbstract = $this->tester->haveProduct()->getFkProductAbstractOrFail();
+        $this->tester->assignProductToCategory($idCategory, $idProductAbstract);
+
+        return $idProductAbstract;
     }
 
     protected function haveProductConcretePageSearch(int $idProduct, string $updatedAt): SpyProductConcretePageSearch

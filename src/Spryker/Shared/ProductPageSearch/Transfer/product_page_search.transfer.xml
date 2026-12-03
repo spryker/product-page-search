@@ -202,6 +202,8 @@
 
     <transfer name="EventEntity">
         <property name="modifiedColumns" type="array" singular="modifiedColumns"/>
+        <property name="id" type="int"/>
+        <property name="timestamp" type="int"/>
     </transfer>
 
     <transfer name="HydrateEventsRequest">

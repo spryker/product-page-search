@@ -8,6 +8,9 @@
 namespace SprykerTest\Zed\ProductPageSearch;
 
 use Codeception\Actor;
+use Generated\Shared\DataBuilder\NodeBuilder;
+use Generated\Shared\Transfer\CategoryTransfer;
+use Generated\Shared\Transfer\NodeTransfer;
 
 /**
  * Inherited Methods
@@ -28,4 +31,16 @@ use Codeception\Actor;
 class ProductPageSearchPersistenceTester extends Actor
 {
     use _generated\ProductPageSearchPersistenceTesterActions;
+
+    public function haveChildCategory(CategoryTransfer $parentCategoryTransfer): CategoryTransfer
+    {
+        $parentNodeTransfer = $parentCategoryTransfer->getCategoryNodeOrFail();
+
+        return $this->haveLocalizedCategory([
+            CategoryTransfer::CATEGORY_NODE => (new NodeBuilder([
+                NodeTransfer::FK_PARENT_CATEGORY_NODE => $parentNodeTransfer->getIdCategoryNodeOrFail(),
+            ]))->build()->toArray(),
+            CategoryTransfer::PARENT_CATEGORY_NODE => $parentNodeTransfer->toArray(),
+        ]);
+    }
 }

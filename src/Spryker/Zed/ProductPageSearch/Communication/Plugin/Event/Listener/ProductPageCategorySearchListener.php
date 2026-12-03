@@ -19,6 +19,7 @@ use Spryker\Zed\Event\Dependency\Plugin\EventBulkHandlerInterface;
  * @method \Spryker\Zed\ProductPageSearch\Communication\ProductPageSearchCommunicationFactory getFactory()
  * @method \Spryker\Zed\ProductPageSearch\ProductPageSearchConfig getConfig()
  * @method \Spryker\Zed\ProductPageSearch\Business\ProductPageSearchFacadeInterface getFacade()
+ * @method \Spryker\Zed\ProductPageSearch\Business\ProductPageSearchBusinessFactory getBusinessFactory()
  */
 class ProductPageCategorySearchListener extends AbstractProductPageSearchListener implements EventBulkHandlerInterface
 {
@@ -30,6 +31,12 @@ class ProductPageCategorySearchListener extends AbstractProductPageSearchListene
     protected const ENTITY_CATEGORY_PUBLISH = 'Entity.spy_category.publish';
 
     /**
+     * Specification:
+     * - Publishes the product abstract pages of the category categories and of all their descendant categories.
+     * - Above {@link \Spryker\Zed\ProductPageSearch\ProductPageSearchConfig::getCategoryProductAbstractPublishThreshold()} distinct product abstracts,
+     *   publishes nothing in this call. Triggers a `Product.product_abstract_search.publish` event for each product abstract instead,
+     *   with the timestamp of the category event, so the pages are published in later queue tasks.
+     *
      * @api
      *
      * @param array<\Generated\Shared\Transfer\EventEntityTransfer> $eventEntityTransfers
@@ -62,7 +69,7 @@ class ProductPageCategorySearchListener extends AbstractProductPageSearchListene
     }
 
     /**
-     * @param array $eventTransfers
+     * @param array<\Generated\Shared\Transfer\EventEntityTransfer> $eventTransfers
      *
      * @return array<int, int>
      */
@@ -82,5 +89,19 @@ class ProductPageCategorySearchListener extends AbstractProductPageSearchListene
         )->getIdTimestampMap();
 
         return $categoryIdTimestampMap;
+    }
+
+    /**
+     * @see \Spryker\Zed\ProductPageSearch\Business\Publisher\CategoryProductAbstractPagePublisher
+     *
+     * @param array<int, int|null> $productAbstractIdTimestampMap
+     *
+     * @return void
+     */
+    protected function publish(array $productAbstractIdTimestampMap)
+    {
+        $this->getBusinessFactory()
+            ->createCategoryProductAbstractPagePublisher()
+            ->publishWithTimestamps($productAbstractIdTimestampMap);
     }
 }
