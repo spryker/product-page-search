@@ -8,6 +8,7 @@
         "spryker/catalog-price-product-connector": "^1.1.0",
         "spryker/category": "^4.3.0 || ^5.0.0",
         "spryker/error-handler": "^2.0.0",
+        "spryker/event": "^2.3.0",
         "spryker/event-behavior": "^1.32.0",
         "spryker/kernel": "^3.49.0",
         "spryker/laminas": "^1.0.0",
@@ -21,7 +22,7 @@
         "spryker/product-page-search-extension": "^1.7.0",
         "spryker/product-search": "^5.15.0",
         "spryker/propel": "^3.47.0",
-        "spryker/propel-orm": "^1.22.0",
+        "spryker/propel-orm": "^1.27.0",
         "spryker/publisher-extension": "^1.0.0",
         "spryker/search": "^7.0.0 || ^8.0.0",
         "spryker/store": "^1.7.0",
@@ -37,7 +38,6 @@
     "require-dev": {
         "spryker/code-sniffer": "*",
         "spryker/container": "*",
-        "spryker/event": "*",
         "spryker/product-attribute": "*",
         "spryker/queue": "*",
         "spryker/rabbit-mq": "*",
@@ -45,8 +45,7 @@
         "spryker/testify": "*"
     },
     "suggest": {
-        "spryker/elastica": "If you want to use Elasticsearch plugins, minimum required version: 4.0.0",
-        "spryker/event": "If you want to use Event plugins, minimum required version: 2.1.0"
+        "spryker/elastica": "If you want to use Elasticsearch plugins, minimum required version: 4.0.0"
     },
     "autoload": {
         "psr-4": {

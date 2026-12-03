@@ -17,6 +17,7 @@ use Orm\Zed\ProductSearch\Persistence\SpyProductSearchQuery;
 use Spryker\Client\Search\SearchClientInterface;
 use Spryker\Service\Synchronization\SynchronizationServiceInterface;
 use Spryker\Shared\ProductPageSearch\ProductPageSearchConfig;
+use Spryker\Zed\Event\Business\EventFacadeInterface;
 use Spryker\Zed\Kernel\AbstractBundleDependencyProvider;
 use Spryker\Zed\Kernel\Container;
 use Spryker\Zed\ProductPageSearch\Communication\Plugin\PageDataExpander\PricePageDataExpanderPlugin;
@@ -146,6 +147,8 @@ class ProductPageSearchDependencyProvider extends AbstractBundleDependencyProvid
      * @var string
      */
     public const FACADE_EVENT_BEHAVIOR = 'FACADE_EVENT_BEHAVIOR';
+
+    public const string FACADE_EVENT = 'FACADE_EVENT';
 
     /**
      * @var string
@@ -355,6 +358,7 @@ class ProductPageSearchDependencyProvider extends AbstractBundleDependencyProvid
         $container = $this->addStoreFacade($container);
         $container = $this->addCategoryFacade($container);
         $container = $this->addEventBehaviorFacade($container);
+        $container = $this->addEventFacade($container);
         $container = $this->addProductImageFacade($container);
         $container = $this->addProductSearchFacade($container);
         $container = $this->addProductConcreteMapExpanderPlugins($container);
@@ -504,6 +508,15 @@ class ProductPageSearchDependencyProvider extends AbstractBundleDependencyProvid
     {
         $container->set(static::FACADE_EVENT_BEHAVIOR, function (Container $container) {
             return new ProductPageSearchToEventBehaviorFacadeBridge($container->getLocator()->eventBehavior()->facade());
+        });
+
+        return $container;
+    }
+
+    protected function addEventFacade(Container $container): Container
+    {
+        $container->set(static::FACADE_EVENT, function (Container $container): EventFacadeInterface {
+            return $container->getLocator()->event()->facade();
         });
 
         return $container;

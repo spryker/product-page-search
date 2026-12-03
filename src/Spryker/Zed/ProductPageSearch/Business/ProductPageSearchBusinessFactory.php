@@ -9,6 +9,7 @@ namespace Spryker\Zed\ProductPageSearch\Business;
 
 use Spryker\Client\Search\SearchClientInterface;
 use Spryker\Service\Synchronization\SynchronizationServiceInterface;
+use Spryker\Zed\Event\Business\EventFacadeInterface;
 use Spryker\Zed\Kernel\Business\AbstractBusinessFactory;
 use Spryker\Zed\ProductPageSearch\Business\Attribute\ProductPageAttribute;
 use Spryker\Zed\ProductPageSearch\Business\DataMapper\AbstractProductSearchDataMapper;
@@ -29,6 +30,8 @@ use Spryker\Zed\ProductPageSearch\Business\ProductConcretePageSearchWriter\Produ
 use Spryker\Zed\ProductPageSearch\Business\ProductConcretePageSearchWriter\ProductConcretePageSearchWriterInterface;
 use Spryker\Zed\ProductPageSearch\Business\Provider\PageSearchProductAbstractReadinessProvider;
 use Spryker\Zed\ProductPageSearch\Business\Provider\ProductAbstractReadinessProviderInterface;
+use Spryker\Zed\ProductPageSearch\Business\Publisher\CategoryProductAbstractPagePublisher;
+use Spryker\Zed\ProductPageSearch\Business\Publisher\CategoryProductAbstractPagePublisherInterface;
 use Spryker\Zed\ProductPageSearch\Business\Publisher\ProductAbstractPagePublisher;
 use Spryker\Zed\ProductPageSearch\Business\Publisher\ProductConcretePageSearchPublisher;
 use Spryker\Zed\ProductPageSearch\Business\Publisher\ProductConcretePageSearchPublisherInterface;
@@ -79,6 +82,15 @@ class ProductPageSearchBusinessFactory extends AbstractBusinessFactory
         );
     }
 
+    public function createCategoryProductAbstractPagePublisher(): CategoryProductAbstractPagePublisherInterface
+    {
+        return new CategoryProductAbstractPagePublisher(
+            $this->createProductAbstractPagePublisher(),
+            $this->getEventFacade(),
+            $this->getConfig(),
+        );
+    }
+
     public function createProductConcretePageSearchPublisher(): ProductConcretePageSearchPublisherInterface
     {
         return new ProductConcretePageSearchPublisher(
@@ -112,6 +124,7 @@ class ProductPageSearchBusinessFactory extends AbstractBusinessFactory
             $this->getRepository(),
             $this->createProductAbstractPagePublisher(),
             $this->createCategoryReader(),
+            $this->createCategoryProductAbstractPagePublisher(),
         );
     }
 
@@ -340,6 +353,11 @@ class ProductPageSearchBusinessFactory extends AbstractBusinessFactory
     public function getEventBehaviorFacade(): ProductPageSearchToEventBehaviorFacadeInterface
     {
         return $this->getProvidedDependency(ProductPageSearchDependencyProvider::FACADE_EVENT_BEHAVIOR);
+    }
+
+    public function getEventFacade(): EventFacadeInterface
+    {
+        return $this->getProvidedDependency(ProductPageSearchDependencyProvider::FACADE_EVENT);
     }
 
     public function getCategoryFacade(): ProductPageSearchToCategoryInterface

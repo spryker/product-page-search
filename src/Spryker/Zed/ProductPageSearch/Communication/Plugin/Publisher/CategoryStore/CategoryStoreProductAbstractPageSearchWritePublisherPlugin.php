@@ -25,9 +25,13 @@ class CategoryStoreProductAbstractPageSearchWritePublisherPlugin extends Abstrac
      * - Extracts category IDs from the `$eventEntityTransfers` created by category store events.
      * - Finds all category IDs related to the category IDs from the `$eventTransfers`.
      * - Finds abstract products by category IDs.
-     * - Executes a stack of {@link \Spryker\Zed\ProductPageSearchExtension\Dependency\Plugin\ProductPageSearchCollectionFilterPluginInterface} plugins.
-     * - Stores data in storage table.
-     * - Sends a copy of data to the queue.
+     * - Up to {@link \Spryker\Zed\ProductPageSearch\ProductPageSearchConfig::getCategoryProductAbstractPublishThreshold()} distinct product abstracts:
+     *   - Executes a stack of {@link \Spryker\Zed\ProductPageSearchExtension\Dependency\Plugin\ProductPageSearchCollectionFilterPluginInterface} plugins.
+     *   - Stores data in storage table.
+     *   - Sends a copy of data to the queue.
+     * - Above the threshold, stores nothing in this call. Triggers a `Product.product_abstract_search.publish` event
+     *   for each product abstract instead, in bulks of {@link \Spryker\Zed\ProductPageSearch\ProductPageSearchConfig::getCategoryProductAbstractPublishEventChunkSize()}.
+     *   The product abstract publish listener then stores the same data in later queue tasks.
      *
      * @api
      *

@@ -9,6 +9,7 @@ namespace Spryker\Zed\ProductPageSearch\Business\Writer;
 
 use ArrayObject;
 use Generated\Shared\Transfer\HydrateEventsRequestTransfer;
+use Spryker\Zed\ProductPageSearch\Business\Publisher\CategoryProductAbstractPagePublisherInterface;
 use Spryker\Zed\ProductPageSearch\Business\Publisher\ProductAbstractPagePublisherInterface;
 use Spryker\Zed\ProductPageSearch\Business\Reader\CategoryReaderInterface;
 use Spryker\Zed\ProductPageSearch\Dependency\Facade\ProductPageSearchToEventBehaviorFacadeInterface;
@@ -50,16 +51,20 @@ class ProductAbstractPageSearchWriter implements ProductAbstractPageSearchWriter
      */
     protected CategoryReaderInterface $categoryReader;
 
+    protected CategoryProductAbstractPagePublisherInterface $categoryProductAbstractPagePublisher;
+
     public function __construct(
         ProductPageSearchToEventBehaviorFacadeInterface $eventBehaviorFacade,
         ProductPageSearchRepositoryInterface $productPageSearchRepository,
         ProductAbstractPagePublisherInterface $productAbstractPagePublisher,
-        CategoryReaderInterface $categoryReader
+        CategoryReaderInterface $categoryReader,
+        CategoryProductAbstractPagePublisherInterface $categoryProductAbstractPagePublisher
     ) {
         $this->eventBehaviorFacade = $eventBehaviorFacade;
         $this->productPageSearchRepository = $productPageSearchRepository;
         $this->productAbstractPagePublisher = $productAbstractPagePublisher;
         $this->categoryReader = $categoryReader;
+        $this->categoryProductAbstractPagePublisher = $categoryProductAbstractPagePublisher;
     }
 
     /**
@@ -100,6 +105,6 @@ class ProductAbstractPageSearchWriter implements ProductAbstractPageSearchWriter
         $relatedCategoryIds = $this->categoryReader->getRelatedCategoryIdsByCategoryIds($categoryIds);
         $productAbstractIds = $this->productPageSearchRepository->getProductAbstractIdsByCategoryIds($relatedCategoryIds);
 
-        $this->productAbstractPagePublisher->publish($productAbstractIds);
+        $this->categoryProductAbstractPagePublisher->publish($productAbstractIds);
     }
 }

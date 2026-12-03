@@ -29,6 +29,10 @@ class ProductPageSearchConfig extends AbstractBundleConfig
      */
     protected const PRODUCT_ABSTRACT_PAGE_PUBLISH_CHUNK_SIZE = 500;
 
+    protected const int CATEGORY_PRODUCT_ABSTRACT_PUBLISH_THRESHOLD = 1000;
+
+    protected const int CATEGORY_PRODUCT_ABSTRACT_PUBLISH_EVENT_CHUNK_SIZE = 1000;
+
     /**
      * @api
      *
@@ -69,6 +73,34 @@ class ProductPageSearchConfig extends AbstractBundleConfig
     public function getProductAbstractPagePublishChunkSize(): int
     {
         return static::PRODUCT_ABSTRACT_PAGE_PUBLISH_CHUNK_SIZE;
+    }
+
+    /**
+     * Specification:
+     * - Maximum number of product abstracts that a category, category node or category store event publishes in place, in the same queue task.
+     * - A category event affects the product abstracts of the category and of all its descendant categories. For a top-level category that can be the whole catalog.
+     * - Above this number, nothing is published here. Each product abstract is re-enqueued as its own
+     *   `Product.product_abstract_search.publish` event. The events are sent in bulks of {@link getCategoryProductAbstractPublishEventChunkSize()},
+     *   so each bulk is published in a queue task of its own.
+     * - The product abstracts are counted after duplicates are removed.
+     *
+     * @api
+     */
+    public function getCategoryProductAbstractPublishThreshold(): int
+    {
+        return static::CATEGORY_PRODUCT_ABSTRACT_PUBLISH_THRESHOLD;
+    }
+
+    /**
+     * Specification:
+     * - Number of product abstracts per `Product.product_abstract_search.publish` bulk event
+     *   when a category event exceeds {@link getCategoryProductAbstractPublishThreshold()}.
+     *
+     * @api
+     */
+    public function getCategoryProductAbstractPublishEventChunkSize(): int
+    {
+        return static::CATEGORY_PRODUCT_ABSTRACT_PUBLISH_EVENT_CHUNK_SIZE;
     }
 
     /**

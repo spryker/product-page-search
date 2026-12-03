@@ -304,6 +304,7 @@ class ProductPageSearchRepository extends AbstractRepository implements ProductP
             ->joinDescendantNode()
             ->withColumn(static::COL_FK_CATEGORY, static::FK_CATEGORY)
             ->select([static::FK_CATEGORY])
+            ->setFormatter(new OptimizedSimpleArrayFormatter())
             ->find();
 
         return $categoryIds->toArray();
@@ -322,7 +323,9 @@ class ProductPageSearchRepository extends AbstractRepository implements ProductP
         $productAbstractIds = $this->getFactory()
             ->getProductCategoryQuery()
             ->filterByFkCategory_In($categoryIds)
+            ->distinct()
             ->select(static::COL_FK_PRODUCT_ABSTRACT)
+            ->setFormatter(new OptimizedSimpleArrayFormatter())
             ->find();
 
         return $productAbstractIds->toArray();
