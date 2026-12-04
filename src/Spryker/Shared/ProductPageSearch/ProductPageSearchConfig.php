@@ -18,7 +18,7 @@ class ProductPageSearchConfig extends AbstractSharedConfig
      *
      * @var array<string>
      */
-    public const PRICE_MODES = [
+    public const array PRICE_MODES = [
         'NET_MODE',
         'GROSS_MODE',
     ];
@@ -28,31 +28,23 @@ class ProductPageSearchConfig extends AbstractSharedConfig
      * - This constant is used for extracting data from plugin array.
      *
      * @api
-     *
-     * @var string
      */
-    public const PRODUCT_ABSTRACT_PAGE_LOAD_DATA = 'PRODUCT_ABSTRACT_PAGE_LOAD_DATA';
+    public const string PRODUCT_ABSTRACT_PAGE_LOAD_DATA = 'PRODUCT_ABSTRACT_PAGE_LOAD_DATA';
 
     /**
      * @api
-     *
-     * @var string
      */
-    public const PLUGIN_PRODUCT_PRICE_PAGE_DATA = 'PLUGIN_PRODUCT_PRICE_PAGE_DATA';
+    public const string PLUGIN_PRODUCT_PRICE_PAGE_DATA = 'PLUGIN_PRODUCT_PRICE_PAGE_DATA';
 
     /**
      * @api
-     *
-     * @var string
      */
-    public const PLUGIN_PRODUCT_CATEGORY_PAGE_DATA = 'PLUGIN_PRODUCT_CATEGORY_PAGE_DATA';
+    public const string PLUGIN_PRODUCT_CATEGORY_PAGE_DATA = 'PLUGIN_PRODUCT_CATEGORY_PAGE_DATA';
 
     /**
      * @api
-     *
-     * @var string
      */
-    public const PLUGIN_PRODUCT_IMAGE_PAGE_DATA = 'PLUGIN_PRODUCT_IMAGE_PAGE_DATA';
+    public const string PLUGIN_PRODUCT_IMAGE_PAGE_DATA = 'PLUGIN_PRODUCT_IMAGE_PAGE_DATA';
 
     /**
      * @api
@@ -61,38 +53,35 @@ class ProductPageSearchConfig extends AbstractSharedConfig
      *  - Default Price Dimension name.
      *
      * @uses \Spryker\Shared\PriceProductStorage\PriceProductStorageConstants::PRICE_DIMENSION_DEFAULT
-     *
-     * @var string
      */
-    public const PRICE_DIMENSION_DEFAULT = 'PRICE_DIMENSION_DEFAULT';
+    public const string PRICE_DIMENSION_DEFAULT = 'PRICE_DIMENSION_DEFAULT';
 
     /**
      * @api
      *
      * Defines queue name for publish.
-     *
-     * @var string
      */
-    public const PUBLISH_PRODUCT_ABSTRACT_PAGE = 'publish.page_product_abstract';
+    public const string PUBLISH_PRODUCT_ABSTRACT_PAGE = 'publish.page_product_abstract';
+
+    /**
+     * @api
+     */
+    public const string PUBLISH_PRODUCT_ABSTRACT_PAGE_RETRY = 'publish.page_product_abstract.retry';
 
     /**
      * @api
      *
      * Defines queue name for publish.
-     *
-     * @var string
      */
-    public const PUBLISH_PRODUCT_CONCRETE_PAGE = 'publish.page_product_concrete';
+    public const string PUBLISH_PRODUCT_CONCRETE_PAGE = 'publish.page_product_concrete';
 
     /**
      * Specification:
      * - This event will be used for product concrete publishing.
      *
      * @api
-     *
-     * @var string
      */
-    public const PRODUCT_CONCRETE_PUBLISH = 'Product.product_concrete.publish';
+    public const string PRODUCT_CONCRETE_PUBLISH = 'Product.product_concrete.publish';
 
     /**
      * Specification
@@ -101,10 +90,8 @@ class ProductPageSearchConfig extends AbstractSharedConfig
      * @uses \Spryker\Zed\ProductImage\Dependency\ProductImageEvents::ENTITY_SPY_PRODUCT_IMAGE_SET_TO_PRODUCT_IMAGE_CREATE
      *
      * @api
-     *
-     * @var string
      */
-    public const ENTITY_SPY_PRODUCT_IMAGE_SET_TO_PRODUCT_IMAGE_CREATE = 'Entity.spy_product_image_set_to_product_image.create';
+    public const string ENTITY_SPY_PRODUCT_IMAGE_SET_TO_PRODUCT_IMAGE_CREATE = 'Entity.spy_product_image_set_to_product_image.create';
 
     /**
      * Specification:
@@ -113,10 +100,8 @@ class ProductPageSearchConfig extends AbstractSharedConfig
      * @uses \Spryker\Shared\CategoryStorage\CategoryStorageConstants::ENTITY_SPY_CATEGORY_STORE_CREATE
      *
      * @api
-     *
-     * @var string
      */
-    public const ENTITY_SPY_CATEGORY_STORE_CREATE = 'Entity.spy_category_store.create';
+    public const string ENTITY_SPY_CATEGORY_STORE_CREATE = 'Entity.spy_category_store.create';
 
     /**
      * Specification:
@@ -125,10 +110,8 @@ class ProductPageSearchConfig extends AbstractSharedConfig
      * @uses \Spryker\Shared\CategoryStorage\CategoryStorageConstants::ENTITY_SPY_CATEGORY_STORE_UPDATE
      *
      * @api
-     *
-     * @var string
      */
-    public const ENTITY_SPY_CATEGORY_STORE_UPDATE = 'Entity.spy_category_store.update';
+    public const string ENTITY_SPY_CATEGORY_STORE_UPDATE = 'Entity.spy_category_store.update';
 
     /**
      * Specification:
@@ -137,8 +120,6 @@ class ProductPageSearchConfig extends AbstractSharedConfig
      * @uses \Spryker\Shared\CategoryStorage\CategoryStorageConstants::ENTITY_SPY_CATEGORY_STORE_DELETE
      *
      * @api
-     *
-     * @var string
      */
-    public const ENTITY_SPY_CATEGORY_STORE_DELETE = 'Entity.spy_category_store.delete';
+    public const string ENTITY_SPY_CATEGORY_STORE_DELETE = 'Entity.spy_category_store.delete';
 }
